@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.local/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+*.private.sql
+artifacts/

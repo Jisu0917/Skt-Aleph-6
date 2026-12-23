@@ -1,0 +1,311 @@
+{
+  "version": 2,
+  "schema": "study6",
+  "tables": {
+    "completion_events": {
+      "columns": {
+        "id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "task_id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "created": {
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "generated": false
+        },
+        "undone": {
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "generated": false
+        }
+      },
+      "constraints": [
+        "FOREIGN KEY (task_id) REFERENCES study6.tasks(id)",
+        "NOT NULL created",
+        "NOT NULL id",
+        "NOT NULL task_id",
+        "PRIMARY KEY (id)"
+      ]
+    },
+    "execution_logs": {
+      "columns": {
+        "id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "task_id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "started": {
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "generated": false
+        },
+        "ended": {
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "generated": false
+        },
+        "minutes": {
+          "type": "integer",
+          "nullable": true,
+          "generated": true
+        },
+        "reason": {
+          "type": "character varying",
+          "nullable": false,
+          "generated": false
+        },
+        "note": {
+          "type": "character varying",
+          "nullable": false,
+          "generated": false
+        }
+      },
+      "constraints": [
+        "CHECK (((ended > started) AND ((ended - started) <= '24:00:00'::interval)))",
+        "FOREIGN KEY (task_id) REFERENCES study6.tasks(id)",
+        "NOT NULL ended",
+        "NOT NULL id",
+        "NOT NULL note",
+        "NOT NULL reason",
+        "NOT NULL started",
+        "NOT NULL task_id",
+        "PRIMARY KEY (id)"
+      ]
+    },
+    "plan_versions": {
+      "columns": {
+        "id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "plan_id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "original": {
+          "type": "jsonb",
+          "nullable": false,
+          "generated": false
+        },
+        "created": {
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "generated": false
+        }
+      },
+      "constraints": [
+        "FOREIGN KEY (plan_id) REFERENCES study6.plans(id)",
+        "NOT NULL created",
+        "NOT NULL id",
+        "NOT NULL original",
+        "NOT NULL plan_id",
+        "PRIMARY KEY (id)"
+      ]
+    },
+    "plans": {
+      "columns": {
+        "id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "title": {
+          "type": "character varying",
+          "nullable": false,
+          "generated": false
+        },
+        "starts": {
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        "ends": {
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        "priority": {
+          "type": "smallint",
+          "nullable": false,
+          "generated": false
+        },
+        "goal": {
+          "type": "character varying",
+          "nullable": false,
+          "generated": false
+        },
+        "minutes": {
+          "type": "integer",
+          "nullable": false,
+          "generated": false
+        },
+        "created": {
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "generated": false
+        }
+      },
+      "constraints": [
+        "CHECK (((minutes >= 1) AND (minutes <= 100000)))",
+        "CHECK (((priority >= 1) AND (priority <= 3)))",
+        "CHECK ((btrim((goal)::text) <> ''::text))",
+        "CHECK ((btrim((title)::text) <> ''::text))",
+        "CHECK ((ends >= starts))",
+        "NOT NULL created",
+        "NOT NULL ends",
+        "NOT NULL goal",
+        "NOT NULL id",
+        "NOT NULL minutes",
+        "NOT NULL priority",
+        "NOT NULL starts",
+        "NOT NULL title",
+        "PRIMARY KEY (id)"
+      ]
+    },
+    "reviews": {
+      "columns": {
+        "id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "plan_id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "next_id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "improvement": {
+          "type": "character varying",
+          "nullable": false,
+          "generated": false
+        },
+        "from_day": {
+          "type": "date",
+          "nullable": true,
+          "generated": false
+        },
+        "to_day": {
+          "type": "date",
+          "nullable": true,
+          "generated": false
+        },
+        "created": {
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "generated": false
+        }
+      },
+      "constraints": [
+        "CHECK (((plan_id <> next_id) AND ((from_day IS NULL) OR (to_day IS NULL) OR (from_day <= to_day))))",
+        "CHECK ((btrim((improvement)::text) <> ''::text))",
+        "FOREIGN KEY (next_id) REFERENCES study6.plans(id)",
+        "FOREIGN KEY (plan_id) REFERENCES study6.plans(id)",
+        "NOT NULL created",
+        "NOT NULL id",
+        "NOT NULL improvement",
+        "NOT NULL next_id",
+        "NOT NULL plan_id",
+        "PRIMARY KEY (id)",
+        "UNIQUE (next_id)"
+      ]
+    },
+    "tasks": {
+      "columns": {
+        "id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "plan_id": {
+          "type": "uuid",
+          "nullable": false,
+          "generated": false
+        },
+        "title": {
+          "type": "character varying",
+          "nullable": false,
+          "generated": false
+        },
+        "due": {
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        "priority": {
+          "type": "smallint",
+          "nullable": false,
+          "generated": false
+        },
+        "tag": {
+          "type": "character varying",
+          "nullable": false,
+          "generated": false
+        },
+        "minutes": {
+          "type": "integer",
+          "nullable": false,
+          "generated": false
+        },
+        "done": {
+          "type": "boolean",
+          "nullable": false,
+          "generated": false
+        },
+        "deleted": {
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "generated": false
+        },
+        "created": {
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "generated": false
+        }
+      },
+      "constraints": [
+        "CHECK (((minutes >= 1) AND (minutes <= 10080)))",
+        "CHECK (((priority >= 1) AND (priority <= 3)))",
+        "CHECK ((btrim((title)::text) <> ''::text))",
+        "FOREIGN KEY (plan_id) REFERENCES study6.plans(id)",
+        "NOT NULL created",
+        "NOT NULL done",
+        "NOT NULL due",
+        "NOT NULL id",
+        "NOT NULL minutes",
+        "NOT NULL plan_id",
+        "NOT NULL priority",
+        "NOT NULL tag",
+        "NOT NULL title",
+        "PRIMARY KEY (id)"
+      ]
+    }
+  },
+  "uniqueActiveCompletion": "completion_events(task_id) WHERE undone IS NULL",
+  "rules": {
+    "timezone": "Asia/Seoul",
+    "calendar": "starts,ends,due,from_day,to_day = inclusive local dates",
+    "timestamp": "timestamptz, UTC export, KST display",
+    "period": "Filter non-deleted tasks by due inclusive, then use all related logs. Default entire plan.",
+    "late": "unfinished and due < today in Seoul",
+    "blocked": "count distinct tasks with a nonblank reason",
+    "minutes": "round elapsed seconds / 60, minimum 1 per positive session; sum task estimates and log minutes; actual minus expected; empty sum 0"
+  }
+}
