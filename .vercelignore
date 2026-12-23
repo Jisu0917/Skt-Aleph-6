@@ -1,0 +1,9 @@
+.env*
+.local/
+artifacts/
+tests/
+*.log
+*.tsbuildinfo
+*.private.sql
+.next/
+node_modules/
