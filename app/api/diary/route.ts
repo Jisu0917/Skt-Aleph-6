@@ -11,7 +11,7 @@ async function handle(op: string, data: Record<string, unknown>) {
     key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
   let state, source;
   try {
-    if (url || key || process.env.VERCEL) {
+    if (url || key) {
       if (
         !url ||
         !key ||

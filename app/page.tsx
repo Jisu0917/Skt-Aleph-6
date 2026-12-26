@@ -30,6 +30,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { day, duration, kst, stamp, summarize } from "../lib/study.mjs";
+import { requestDiary } from "../lib/diary";
 
 type Plan = {
   id: string;
@@ -219,18 +220,8 @@ export default function Page() {
     B(true);
     fail("");
     try {
-      const r = await fetch(
-        "/api/diary",
-        op === "read"
-          ? { cache: "no-store" }
-          : {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ op, data }),
-            },
-      );
-      const state = await r.json();
-      if (!r.ok) {
+      const state = await requestDiary(op, data);
+      if (state.error) {
         fail(state.error);
         return;
       }
@@ -545,7 +536,11 @@ export default function Page() {
               </button>
             </div>
           </div>
-          <img src="/study.svg" alt="" className="art" />
+          <img
+            src={process.env.NEXT_PUBLIC_BASE_PATH + "/study.svg"}
+            alt=""
+            className="art"
+          />
         </section>
         <div className="columns">
           <div className="card mainCard">
